@@ -885,7 +885,8 @@ input[type=range].rng:focus-visible { outline: 2px solid var(--red); outline-off
   window.addEventListener("hashchange", route); route();
 
   // apply form
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/yousifmansoorbusiness@gmail.com";
+  // FormSubmit alias for the business inbox (keeps the address out of the page source)
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/3f7154960b3c0bec29c4075ebf596d70";
   var form = document.getElementById("apply-form"), err = document.getElementById("a-err");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -904,7 +905,8 @@ input[type=range].rng:focus-visible { outline: 2px solid var(--red); outline-off
     btn.disabled = true; err.textContent = "Sending...";
     fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function () {
+      .then(function (res) {
+        if (res && String(res.success) === "false") throw 0;
         err.textContent = "";
         document.getElementById("done-name").textContent = document.getElementById("a-name").value.trim().split(" ")[0] || "we got it";
         form.hidden = true; document.getElementById("apply-done").hidden = false;
