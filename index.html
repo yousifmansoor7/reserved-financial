@@ -885,8 +885,9 @@ input[type=range].rng:focus-visible { outline: 2px solid var(--red); outline-off
   window.addEventListener("hashchange", route); route();
 
   // apply form
-  // FormSubmit alias for the business inbox (keeps the address out of the page source)
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/3f7154960b3c0bec29c4075ebf596d70";
+  // Web3Forms delivers applications to the business inbox. The access key is public by design.
+  var FORM_ENDPOINT = "https://api.web3forms.com/submit";
+  var WEB3FORMS_KEY = "WEB3FORMS_ACCESS_KEY";
   var form = document.getElementById("apply-form"), err = document.getElementById("a-err");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -900,13 +901,14 @@ input[type=range].rng:focus-visible { outline: 2px solid var(--red); outline-off
     err.textContent = "";
     var btn = form.querySelector('button[type="submit"]'), fd = new FormData(form), data = {};
     fd.forEach(function (v, k) { data[k] = v; });
-    data._subject = "New Reserved Financial application: " + (data.name || "");
-    data._template = "table"; data._captcha = "false"; data._replyto = data.email;
+    data.access_key = WEB3FORMS_KEY;
+    data.subject = "New Reserved Financial application: " + (data.name || "");
+    data.from_name = "Reserved Financial website"; data.replyto = data.email;
     btn.disabled = true; err.textContent = "Sending...";
     fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (res) {
-        if (res && String(res.success) === "false") throw 0;
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || String(res.success) !== "true") throw 0; return res; })
+      .then(function () {
         err.textContent = "";
         document.getElementById("done-name").textContent = document.getElementById("a-name").value.trim().split(" ")[0] || "we got it";
         form.hidden = true; document.getElementById("apply-done").hidden = false;
